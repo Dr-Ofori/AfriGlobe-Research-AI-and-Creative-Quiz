@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AfriGlobe RAICI — Virtual Examination Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --blue-dark: #042C53;
+  --blue-mid: #185FA5;
+  --gold: #EF9F27;
+  --teal: #5DCAA5;
+  --green: #639922;
+  --red: #A32D2D;
+}
+body {
+  font-family: 'Source Sans 3', sans-serif;
+  background: #042C53;
+  min-height: 100vh;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 20px;
+}
+#app {
+  width: 100%;
+  max-width: 680px;
+  background: #042C53;
+  border-radius: 16px;
+  overflow: hidden;
+  position: relative;
+  border: 0.5px solid rgba(255,255,255,0.1);
+}
+#app::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #EF9F27 0%, #185FA5 45%, #1D9E75 100%);
+  z-index: 10;
+}
+.screen { display: none; }
+.screen.active { display: block; }
+
+/* ── WELCOME ── */
+#screen-welcome { padding: 40px 32px; text-align: center; color: white; }
+.logo-mark {
+  width: 72px; height: 72px;
+  background: rgba(255,255,255,0.08);
+  border: 1.5px solid rgba(239,159,39,0.55);
+  border-radius: 16px;
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 16px;
+  font-family: 'Playfair Display', serif;
+  font-size: 24px; font-weight: 700; color: #EF9F27; letter-spacing: -1px;
+}
+.inst-full { font-family: 'Playfair Display', serif; font-size: 16px; font-weight: 700; color: white; line-height: 1.4; margin-bottom: 4px; }
+.inst-abbr { font-size: 11px; letter-spacing: 2.5px; text-transform: uppercase; color: rgba(239,159,39,0.8); margin-bottom: 20px; }
+.divider { width: 48px; height: 1.5px; background: rgba(239,159,39,0.35); margin: 0 auto 20px; }
+.exam-title { font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 700; color: white; line-height: 1.4; margin-bottom: 5px; }
+.exam-subtitle { font-size: 13px; color: rgba(255,255,255,0.5); margin-bottom: 26px; }
+.info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 22px; }
+.info-card { background: rgba(255,255,255,0.07); border: 0.5px solid rgba(255,255,255,0.14); border-radius: 10px; padding: 12px 14px; text-align: left; }
+.info-card .lbl { font-size: 10px; letter-spacing: 1.2px; text-transform: uppercase; color: rgba(255,255,255,0.4); margin-bottom: 3px; }
+.info-card .val { font-size: 14px; font-weight: 600; color: white; }
+.info-card .val.gold { color: #EF9F27; }
+.info-card .val.teal { color: #5DCAA5; }
+.rules-box { background: rgba(255,255,255,0.05); border: 0.5px solid rgba(255,255,255,0.1); border-radius: 10px; padding: 16px; margin-bottom: 22px; text-align: left; }
+.rules-box h3 { font-size: 10px; letter-spacing: 1.8px; text-transform: uppercase; color: #EF9F27; margin-bottom: 10px; }
+.rules-box ul { list-style: none; }
+.rules-box li { font-size: 13px; color: rgba(255,255,255,0.72); padding: 3.5px 0 3.5px 16px; position: relative; }
+.rules-box li::before { content: '›'; position: absolute; left: 0; color: #5DCAA5; }
+.student-fields { display: flex; flex-direction: column; gap: 10px; margin-bottom: 22px; }
+.field-wrap { text-align: left; }
+.field-wrap label { display: block; font-size: 10px; letter-spacing: 1.2px; text-transform: uppercase; color: rgba(255,255,255,0.45); margin-bottom: 5px; }
+.field-wrap input {
+  width: 100%; background: rgba(255,255,255,0.08);
+  border: 0.5px solid rgba(255,255,255,0.2); border-radius: 8px;
+  padding: 11px 14px; font-size: 14px; color: white;
+  font-family: 'Source Sans 3', sans-serif; outline: none; transition: border-color 0.2s;
+}
+.field-wrap input::placeholder { color: rgba(255,255,255,0.28); }
+.field-wrap input:focus { border-color: #EF9F27; }
+.btn-start {
+  width: 100%; background: #EF9F27; color: #042C53;
+  border: none; border-radius: 10px; padding: 14px;
+  font-size: 15px; font-weight: 700; font-family: 'Source Sans 3', sans-serif;
+  cursor: pointer; transition: opacity 0.2s, transform 0.1s;
+}
+.btn-start:hover { opacity: 0.88; }
+.btn-start:active { transform: scale(0.98); }
+
+/* ── EXAM ── */
+#screen-exam { display: flex; flex-direction: column; min-height: 600px; }
+.exam-header {
+  background: rgba(0,0,0,0.3);
+  border-bottom: 0.5px solid rgba(255,255,255,0.1);
+  padding: 11px 20px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+}
+.hdr-logo { display: flex; align-items: center; gap: 9px; flex: 1; }
+.hdr-mark {
+  width: 34px; height: 34px;
+  background: rgba(239,159,39,0.13); border: 0.5px solid rgba(239,159,39,0.4);
+  border-radius: 8px; display: flex; align-items: center; justify-content: center;
+  font-family: 'Playfair Display', serif; font-size: 12px; font-weight: 700; color: #EF9F27; flex-shrink: 0;
+}
+.hdr-info { line-height: 1.25; }
+.hdr-name { font-size: 10px; font-weight: 600; color: rgba(255,255,255,0.82); }
+.hdr-candidate { font-size: 10px; color: rgba(255,255,255,0.38); }
+.timer-block {
+  display: flex; flex-direction: column; align-items: center;
+  background: rgba(255,255,255,0.09); border: 0.5px solid rgba(255,255,255,0.18);
+  border-radius: 10px; padding: 6px 15px; min-width: 98px;
+}
+.timer-block.warning {
+  background: rgba(163,45,45,0.3); border-color: rgba(240,149,149,0.6);
+  animation: pulse-warn 1s ease-in-out infinite;
+}
+@keyframes pulse-warn { 0%,100%{border-color:rgba(240,149,149,0.45)}50%{border-color:rgba(240,149,149,1)} }
+.timer-lbl { font-size: 9px; letter-spacing: 1.5px; text-transform: uppercase; color: rgba(255,255,255,0.4); }
+.timer-val { font-family: 'Playfair Display', serif; font-size: 23px; font-weight: 700; color: white; letter-spacing: 2px; line-height: 1; }
+.timer-block.warning .timer-val { color: #F09595; }
+.prog-block { text-align: right; flex: 1; }
+.q-count { font-size: 11px; color: rgba(255,255,255,0.42); }
+.score-live { font-size: 13px; font-weight: 600; color: #EF9F27; }
+.prog-bar-wrap { background: rgba(255,255,255,0.12); border-radius: 99px; height: 3px; margin-top: 4px; overflow: hidden; }
+.prog-bar-fill { background: #EF9F27; height: 100%; border-radius: 99px; transition: width 0.4s ease; }
+.question-area { flex: 1; padding: 24px 22px 14px; color: white; animation: fadeUp 0.3s ease forwards; }
+.topic-badge {
+  display: inline-block; background: rgba(29,158,117,0.18); color: #5DCAA5;
+  font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase;
+  padding: 3px 11px; border-radius: 99px; border: 0.5px solid rgba(93,202,165,0.32); margin-bottom: 13px;
+}
+.question-text { font-family: 'Playfair Display', serif; font-size: 17px; font-weight: 600; color: white; line-height: 1.55; margin-bottom: 20px; }
+.options-list { display: flex; flex-direction: column; gap: 10px; }
+.option-btn {
+  background: rgba(255,255,255,0.07); border: 0.5px solid rgba(255,255,255,0.17);
+  border-radius: 10px; padding: 12px 16px;
+  display: flex; align-items: center; gap: 12px;
+  cursor: pointer; transition: background 0.2s, border-color 0.2s, transform 0.12s;
+  text-align: left; font-family: 'Source Sans 3', sans-serif; color: rgba(255,255,255,0.86); font-size: 14px; width: 100%;
+}
+.option-btn:hover:not(:disabled) { background: rgba(255,255,255,0.13); border-color: rgba(255,255,255,0.35); transform: translateX(3px); }
+.opt-letter {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: rgba(255,255,255,0.1); border: 0.5px solid rgba(255,255,255,0.22);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 600; flex-shrink: 0; color: white; transition: background 0.2s;
+}
+.option-btn.correct { background: rgba(99,153,34,0.28); border-color: #97C459; }
+.option-btn.correct .opt-letter { background: #639922; border-color: #97C459; }
+.option-btn.wrong { background: rgba(163,45,45,0.28); border-color: #F09595; }
+.option-btn.wrong .opt-letter { background: #A32D2D; border-color: #F09595; }
+.option-btn:disabled { cursor: default; transform: none; }
+.feedback-bar {
+  margin: 12px 22px 0; border-radius: 10px; padding: 11px 14px;
+  display: none; align-items: flex-start; gap: 10px; font-size: 13px;
+  animation: fadeUp 0.25s ease forwards;
+}
+.feedback-bar.correct { background: rgba(99,153,34,0.22); border: 0.5px solid rgba(151,196,89,0.42); color: #C0DD97; }
+.feedback-bar.wrong { background: rgba(163,45,45,0.22); border: 0.5px solid rgba(240,149,149,0.42); color: #F7C1C1; }
+.feedback-bar.show { display: flex; }
+.fb-icon { width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; flex-shrink: 0; color: white; margin-top: 1px; }
+.feedback-bar.correct .fb-icon { background: #639922; }
+.feedback-bar.wrong .fb-icon { background: #A32D2D; }
+.bottom-bar { padding: 14px 22px 20px; display: flex; justify-content: flex-end; }
+.btn-next {
+  background: #EF9F27; color: #042C53; border: none; border-radius: 10px;
+  padding: 11px 28px; font-size: 14px; font-weight: 700;
+  font-family: 'Source Sans 3', sans-serif; cursor: pointer;
+  transition: opacity 0.2s, transform 0.1s; display: none;
+}
+.btn-next:hover { opacity: 0.88; }
+.btn-next:active { transform: scale(0.97); }
+.btn-next.show { display: block; }
+
+/* ── ALARM BANNER ── */
+#alarm-banner {
+  display: none; background: rgba(163,45,45,0.9); color: #F7C1C1;
+  text-align: center; padding: 8px; font-size: 12px; letter-spacing: 1px;
+  text-transform: uppercase; border-bottom: 0.5px solid rgba(240,149,149,0.5);
+}
+#alarm-banner.show { display: block; }
+
+/* ── RESULTS ── */
+#screen-results { padding: 32px 28px; text-align: center; color: white; animation: fadeUp 0.35s ease forwards; }
+.res-logo { font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: rgba(255,255,255,0.35); margin-bottom: 18px; }
+.time-up { background: rgba(163,45,45,0.28); border: 0.5px solid rgba(240,149,149,0.42); border-radius: 10px; padding: 9px 14px; font-size: 12.5px; color: #F7C1C1; margin-bottom: 16px; display: none; }
+.time-up.show { display: block; }
+.medal { width: 72px; height: 72px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 14px; font-size: 30px; }
+.medal.gold { background: #EF9F27; }
+.medal.silver { background: #B4B2A9; }
+.medal.bronze { background: #D85A30; }
+.medal.fail { background: rgba(163,45,45,0.35); border: 0.5px solid rgba(240,149,149,0.4); }
+.res-title { font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 700; color: white; margin-bottom: 4px; }
+.score-big { font-family: 'Playfair Display', serif; font-size: 52px; font-weight: 700; color: #EF9F27; line-height: 1; margin-bottom: 3px; }
+.score-lbl { font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: rgba(255,255,255,0.38); margin-bottom: 22px; }
+.stats-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 18px; }
+.stat-card { background: rgba(255,255,255,0.08); border: 0.5px solid rgba(255,255,255,0.12); border-radius: 10px; padding: 12px 8px; }
+.stat-v { font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 700; margin-bottom: 2px; }
+.stat-v.g { color: #C0DD97; } .stat-v.r { color: #F7C1C1; } .stat-v.b { color: #85B7EB; }
+.stat-l { font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: rgba(255,255,255,0.38); }
+.perf-band { background: rgba(255,255,255,0.07); border: 0.5px solid rgba(255,255,255,0.12); border-radius: 10px; padding: 14px 16px; margin-bottom: 20px; display: flex; align-items: flex-start; gap: 12px; text-align: left; }
+.perf-icon { font-size: 22px; flex-shrink: 0; }
+.perf-text { font-size: 13px; color: rgba(255,255,255,0.75); line-height: 1.5; }
+.btn-again { width: 100%; background: #EF9F27; color: #042C53; border: none; border-radius: 10px; padding: 14px; font-size: 15px; font-weight: 700; font-family: 'Source Sans 3', sans-serif; cursor: pointer; transition: opacity 0.2s, transform 0.1s; margin-bottom: 10px; }
+.btn-again:hover { opacity: 0.88; }
+.btn-again:active { transform: scale(0.98); }
+
+@keyframes fadeUp { from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)} }
+
+@media (max-width: 520px) {
+  #screen-welcome { padding: 28px 20px; }
+  .exam-title { font-size: 17px; }
+  .question-text { font-size: 15px; }
+  .info-grid { grid-template-columns: 1fr 1fr; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ALARM BANNER -->
+  <div id="alarm-banner">⚠ 5 minutes remaining — AfriGlobe RAICI</div>
+
+  <!-- WELCOME SCREEN -->
+  <div id="screen-welcome" class="screen active">
+    <div class="logo-mark">AG</div>
+    <div class="inst-full">AfriGlobe Research, Artificial Intelligence<br>and Creative Institute</div>
+    <div class="inst-abbr">AfriGlobe RAICI</div>
+    <div class="divider"></div>
+    <div class="exam-title">Records, Archives &amp; Ghana Studies</div>
+    <div class="exam-subtitle">Online Examination — Semester II &nbsp;|&nbsp; 20 Questions</div>
+
+    <div class="info-grid">
+      <div class="info-card"><div class="lbl">Duration</div><div class="val gold">15 Minutes</div></div>
+      <div class="info-card"><div class="lbl">Questions</div><div class="val">20 MCQ</div></div>
+      <div class="info-card"><div class="lbl">Total Marks</div><div class="val">20 Marks</div></div>
+      <div class="info-card"><div class="lbl">Pass Mark</div><div class="val teal">50%</div></div>
+    </div>
+
+    <div class="rules-box">
+      <h3>Examination Rules</h3>
+      <ul>
+        <li>Read each question carefully before selecting your answer.</li>
+        <li>Each question carries one mark. Only one answer is correct.</li>
+        <li>You cannot return to a previous question once answered.</li>
+        <li>The exam auto-submits when the 15-minute timer expires.</li>
+        <li>A low-key alarm will sound at the 5-minute warning mark.</li>
+        <li>Academic integrity is strictly observed at AfriGlobe RAICI.</li>
+      </ul>
+    </div>
+
+    <div class="student-fields">
+      <div class="field-wrap">
+        <label>Full Name</label>
+        <input type="text" id="student-name" placeholder="e.g. Ama Owusu Ansah" />
+      </div>
+      <div class="field-wrap">
+        <label>Student ID / Index Number</label>
+        <input type="text" id="student-id" placeholder="e.g. AGRAICI/2024/0045" />
+      </div>
+      <div class="field-wrap">
+        <label>Programme / Course</label>
+        <input type="text" id="student-course" placeholder="e.g. Information Management" />
+      </div>
+    </div>
+
+    <button class="btn-start" onclick="startExam()">Begin Examination →</button>
+  </div>
+
+  <!-- EXAM SCREEN -->
+  <div id="screen-exam" class="screen">
+    <div class="exam-header">
+      <div class="hdr-logo">
+        <div class="hdr-mark">AG</div>
+        <div class="hdr-info">
+          <div class="hdr-name">AfriGlobe RAICI</div>
+          <div class="hdr-candidate" id="display-name">—</div>
+        </div>
+      </div>
+      <div class="timer-block" id="timer-block">
+        <div class="timer-lbl">Time Left</div>
+        <div class="timer-val" id="timer-val">15:00</div>
+      </div>
+      <div class="prog-block">
+        <div class="q-count" id="q-count">Q1 of 20</div>
+        <div class="score-live" id="score-live">Score: 0</div>
+        <div class="prog-bar-wrap"><div class="prog-bar-fill" id="prog-fill" style="width:0%"></div></div>
+      </div>
+    </div>
+
+    <div class="question-area" id="question-area">
+      <div class="topic-badge" id="topic-badge">Topic</div>
+      <div class="question-text" id="question-text">Loading...</div>
+      <div class="options-list" id="options-list"></div>
+    </div>
+
+    <div class="feedback-bar" id="feedback-bar">
+      <div class="fb-icon" id="fb-icon"></div>
+      <div id="fb-text"></div>
+    </div>
+
+    <div class="bottom-bar">
+      <button class="btn-next" id="btn-next" onclick="nextQuestion()">Next Question →</button>
+    </div>
+  </div>
+
+  <!-- RESULTS SCREEN -->
+  <div id="screen-results" class="screen">
+    <div class="res-logo">AfriGlobe Research, Artificial Intelligence and Creative Institute</div>
+    <div class="time-up" id="time-up">⏱ Time expired — examination auto-submitted</div>
+    <div class="medal" id="medal">🏆</div>
+    <div class="res-title" id="res-title">Exam Complete</div>
+    <div class="score-big" id="score-big">0/20</div>
+    <div class="score-lbl" id="score-lbl">0% Score</div>
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-v g" id="s-correct">0</div><div class="stat-l">Correct</div></div>
+      <div class="stat-card"><div class="stat-v r" id="s-wrong">0</div><div class="stat-l">Incorrect</div></div>
+      <div class="stat-card"><div class="stat-v b" id="s-pct">0%</div><div class="stat-l">Percentage</div></div>
+    </div>
+    <div class="perf-band">
+      <div class="perf-icon" id="perf-icon">📋</div>
+      <div class="perf-text" id="perf-text"></div>
+    </div>
+    <button class="btn-again" onclick="resetExam()">↺ Retake Examination</button>
+  </div>
+
+</div>
+
+<script>
+const QUESTIONS = [
+
+  // ── RECORDS MANAGEMENT (5 questions) ──
+  {
+    topic: "Records Management",
+    question: "Which Ghanaian legislation established the Public Records and Archives Administration Department (PRAAD)?",
+    options: ["National Archives Act, 1963 (Act 179)", "Public Records and Archives Administration Act, 1997 (Act 535)", "Electronic Transactions Act, 2008 (Act 772)", "Freedom of Information Act, 2019 (Act 989)"],
+    answer: 1,
+    explanation: "Act 535 of 1997 established PRAAD as the body responsible for managing and preserving Ghana's public records and archives."
+  },
+  {
+    topic: "Records Management",
+    question: "What is the correct sequence of the records life cycle?",
+    options: [
+      "Creation → Use → Maintenance → Disposal",
+      "Classification → Creation → Storage → Retrieval",
+      "Storage → Creation → Retrieval → Archiving",
+      "Retrieval → Use → Classification → Disposal"
+    ],
+    answer: 0,
+    explanation: "The records life cycle follows four stages: Creation (or receipt) → Use (active reference) → Maintenance/Storage → Disposal (destruction or permanent archiving)."
+  },
+  {
+    topic: "Records Management",
+    question: "A records retention schedule primarily serves to:",
+    options: [
+      "Digitise all paper-based records into electronic format",
+      "Determine how long each category of record should be kept before disposal or archiving",
+      "Restrict public access to sensitive government documents",
+      "Catalogue records alphabetically by creator name"
+    ],
+    answer: 1,
+    explanation: "A retention schedule is a systematic tool that specifies the retention period for each type of record, ensuring legal compliance and efficient storage management."
+  },
+  {
+    topic: "Records Management",
+    question: "Which of the following best describes a 'vital record' in records management?",
+    options: [
+      "Any record created within the last 12 months",
+      "A record that is essential for an organisation to resume or continue operations after a disaster",
+      "A classified record accessible only to senior management",
+      "A record stored in a fireproof cabinet"
+    ],
+    answer: 1,
+    explanation: "Vital records are those essential to an organisation's continued functioning during or after a disaster — such as contracts, financial data, and personnel files."
+  },
+  {
+    topic: "Records Management",
+    question: "In records management, the 'appraisal' process refers to:",
+    options: [
+      "Evaluating the monetary value of physical storage infrastructure",
+      "Determining which records have sufficient long-term value to warrant permanent preservation",
+      "Assessing staff performance in records handling",
+      "Grading records by their level of confidentiality"
+    ],
+    answer: 1,
+    explanation: "Appraisal is the process by which archivists assess records to determine their administrative, legal, fiscal, or historical value and decide whether they should be retained permanently."
+  },
+
+  // ── ARCHIVES MANAGEMENT (4 questions) ──
+  {
+    topic: "Archives Management",
+    question: "What distinguishes an archive from a records office?",
+    options: [
+      "Archives only store digital records; records offices handle physical documents",
+      "Archives preserve records of enduring historical or evidential value, whereas records offices manage current active records",
+      "Archives are managed by private organisations; records offices are government-run",
+      "There is no meaningful distinction between the two"
+    ],
+    answer: 1,
+    explanation: "A records office handles current, active records still in regular use. Archives preserve records no longer in day-to-day use but retained for their long-term historical, legal, or evidential value."
+  },
+  {
+    topic: "Archives Management",
+    question: "The principle of 'provenance' in archives management means:",
+    options: [
+      "Records must be stored in their country of origin",
+      "Records from one creator should not be mixed with records from another creator",
+      "All records must be translated into the national language",
+      "Archives should be located near the communities they serve"
+    ],
+    answer: 1,
+    explanation: "Provenance (respect des fonds) requires that records be kept according to their origin — records from different organisations or creators must not be intermingled."
+  },
+  {
+    topic: "Archives Management",
+    question: "Which international body sets standards and guidelines for archives management worldwide?",
+    options: ["UNESCO", "International Council on Archives (ICA)", "World Records Federation (WRF)", "International Organisation for Standardisation (ISO) only"],
+    answer: 1,
+    explanation: "The International Council on Archives (ICA) is the global professional body that develops standards, guidelines, and best practices for archives and records management."
+  },
+  {
+    topic: "Archives Management",
+    question: "In Ghana, which institution serves as the national repository for government records of permanent value?",
+    options: [
+      "Ghana Library Authority",
+      "Public Records and Archives Administration Department (PRAAD)",
+      "National Commission for Civic Education",
+      "Ghana Museums and Monuments Board"
+    ],
+    answer: 1,
+    explanation: "PRAAD, established under Act 535, is Ghana's national archival institution responsible for preserving government records of permanent historical and evidential value."
+  },
+
+  // ── LANGUAGES OF GHANA (3 questions) ──
+  {
+    topic: "Languages of Ghana",
+    question: "What is the official language of Ghana, used in government, education, and formal business?",
+    options: ["Twi", "Hausa", "English", "Ga"],
+    answer: 2,
+    explanation: "English is Ghana's official language, a legacy of British colonial administration, and is used in all formal institutions including Parliament, courts, and schools."
+  },
+  {
+    topic: "Languages of Ghana",
+    question: "How many languages has the Ghanaian government officially sponsored for use in schools and public broadcasting?",
+    options: ["5", "9", "11", "16"],
+    answer: 2,
+    explanation: "Ghana has 11 government-sponsored languages: Akan (Twi/Fante), Dagbani, Ewe, Ga, Hausa, Nzema, Dangme, Gonja, Kasem, Dagaare, and Gurune."
+  },
+  {
+    topic: "Languages of Ghana",
+    question: "Twi, one of Ghana's most widely spoken languages, belongs to which language family?",
+    options: ["Afro-Asiatic", "Niger-Congo (Kwa branch)", "Nilo-Saharan", "Gur (Voltaic)"],
+    answer: 1,
+    explanation: "Twi is part of the Akan language group, which belongs to the Kwa branch of the Niger-Congo language family — the largest language family in Africa."
+  },
+
+  // ── CAPITAL OF GHANA (2 questions) ──
+  {
+    topic: "Capital of Ghana",
+    question: "What is the capital city of Ghana?",
+    options: ["Kumasi", "Tamale", "Accra", "Cape Coast"],
+    answer: 2,
+    explanation: "Accra is the capital and largest city of Ghana, located on the Gulf of Guinea in the Greater Accra Region. It is Ghana's political, economic, and administrative centre."
+  },
+  {
+    topic: "Capital of Ghana",
+    question: "In which region of Ghana is the capital city, Accra, located?",
+    options: ["Ashanti Region", "Central Region", "Eastern Region", "Greater Accra Region"],
+    answer: 3,
+    explanation: "Accra is the capital of both Ghana and the Greater Accra Region. The region borders the Gulf of Guinea to the south and covers approximately 3,245 square kilometres."
+  },
+
+  // ── TOURISM SITES IN GHANA (6 questions) ──
+  {
+    topic: "Tourism in Ghana",
+    question: "Cape Coast Castle and Elmina Castle are UNESCO World Heritage Sites. What historical significance makes them Ghana's most visited cultural monuments?",
+    options: [
+      "They were the residences of Ghanaian kings during the Asante Empire",
+      "They were central holding sites during the trans-Atlantic slave trade",
+      "They were built as centres of Islamic scholarship",
+      "They were the first colonial hospitals in West Africa"
+    ],
+    answer: 1,
+    explanation: "Cape Coast and Elmina Castles served as major trans-Atlantic slave trade depots. Millions of enslaved Africans passed through their 'Door of No Return' before being shipped to the Americas."
+  },
+  {
+    topic: "Tourism in Ghana",
+    question: "Kakum National Park, a popular eco-tourism destination, is famous for which unique attraction?",
+    options: [
+      "Hot spring pools used by hippos",
+      "A canopy walkway suspended above the rainforest at 30–40 metres high",
+      "Underground cave systems stretching over 5 kilometres",
+      "The largest elephant sanctuary in West Africa"
+    ],
+    answer: 1,
+    explanation: "Kakum National Park in the Central Region features a 330-metre canopy walkway — seven bridges suspended 30–40 metres above the rainforest floor — making it one of only a few such walkways in Africa."
+  },
+  {
+    topic: "Tourism in Ghana",
+    question: "Mole National Park, Ghana's largest wildlife reserve, is located in which region?",
+    options: ["Brong-Ahafo Region", "Upper West Region", "Savannah Region (formerly Northern Region)", "Volta Region"],
+    answer: 2,
+    explanation: "Mole National Park is situated in the Savannah Region of northern Ghana. It is the country's largest wildlife sanctuary and hosts elephants, buffalo, antelopes, warthogs, and over 300 bird species."
+  },
+  {
+    topic: "Tourism in Ghana",
+    question: "Lake Volta, a major tourist destination and economic asset in Ghana, holds which global distinction?",
+    options: [
+      "It is Africa's deepest lake",
+      "It is one of the world's largest man-made lakes by surface area",
+      "It is the only freshwater lake in West Africa",
+      "It is the oldest artificially created lake in Africa"
+    ],
+    answer: 1,
+    explanation: "Lake Volta, created by the Akosombo Dam in 1965, is one of the world's largest man-made reservoirs by surface area, covering approximately 8,502 square kilometres."
+  },
+  {
+    topic: "Tourism in Ghana",
+    question: "The Larabanga Mosque, one of Ghana's most visited heritage sites, is historically significant because it is:",
+    options: [
+      "The largest mosque in West Africa by capacity",
+      "Believed to be one of the oldest mosques in West Africa, built in the Sudanese architectural style",
+      "The official state mosque of Ghana",
+      "The burial site of Ghana's first president"
+    ],
+    answer: 1,
+    explanation: "The Larabanga Mosque in the Northern Region is believed to date back to the 15th century and is one of the oldest mosques in West Africa. It is built in the distinctive Sudanese mud-brick architectural style."
+  },
+  {
+    topic: "Tourism in Ghana",
+    question: "Which coastal town in Ghana is known as the 'cultural capital' and serves as a key heritage tourism hub due to its historical role and preserved colonial architecture?",
+    options: ["Accra", "Takoradi", "Cape Coast", "Sekondi"],
+    answer: 2,
+    explanation: "Cape Coast, the former British colonial capital, is widely regarded as Ghana's cultural and heritage tourism hub. It is home to Cape Coast Castle, the Cape Coast Museum, and rich Fante cultural traditions."
+  }
+
+];
+
+// ── STATE ──
+let currentQ = 0, score = 0, answered = false;
+let timerInterval = null, timeLeft = 900, alarmFired = false;
+let studentName = '';
+const audioCtx = (typeof AudioContext !== 'undefined') ? new AudioContext() : null;
+
+// ── AUDIO ──
+function tone(freq, start, dur, vol) {
+  if (!audioCtx) return;
+  const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+  o.connect(g); g.connect(audioCtx.destination);
+  o.frequency.value = freq; o.type = 'sine';
+  g.gain.setValueAtTime(vol, audioCtx.currentTime + start);
+  g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + start + dur);
+  o.start(audioCtx.currentTime + start);
+  o.stop(audioCtx.currentTime + start + dur + 0.05);
+}
+function playAlarm() {
+  [440,523,440,523,440,523].forEach((f,i) => tone(f, i*0.4, 0.32, 0.16));
+}
+function playBeep() { tone(660, 0, 0.14, 0.1); }
+
+// ── SCREENS ──
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ── START ──
+function startExam() {
+  const name = document.getElementById('student-name').value.trim();
+  const id   = document.getElementById('student-id').value.trim();
+  if (!name || !id) { alert('Please enter your full name and student ID to begin.'); return; }
+  studentName = name;
+  document.getElementById('display-name').textContent = name;
+  showScreen('screen-exam');
+  loadQuestion();
+  startTimer();
+}
+
+// ── TIMER ──
+function startTimer() {
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    const m = Math.floor(timeLeft / 60), s = timeLeft % 60;
+    document.getElementById('timer-val').textContent =
+      String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
+
+    if (timeLeft === 300 && !alarmFired) {
+      alarmFired = true;
+      document.getElementById('timer-block').classList.add('warning');
+      document.getElementById('alarm-banner').classList.add('show');
+      setTimeout(() => document.getElementById('alarm-banner').classList.remove('show'), 10000);
+      playAlarm();
+      let r = 0;
+      const rep = setInterval(() => { r++; playAlarm(); if (r >= 2) clearInterval(rep); }, 2500);
+    }
+    if (timeLeft <= 0) { clearInterval(timerInterval); endExam(true); }
+  }, 1000);
+}
+
+// ── LOAD QUESTION ──
+function loadQuestion() {
+  answered = false;
+  const q = QUESTIONS[currentQ];
+  document.getElementById('topic-badge').textContent = q.topic;
+  document.getElementById('question-text').textContent = q.question;
+  document.getElementById('q-count').textContent = 'Q' + (currentQ + 1) + ' of ' + QUESTIONS.length;
+  document.getElementById('score-live').textContent = 'Score: ' + score;
+  document.getElementById('prog-fill').style.width = (currentQ / QUESTIONS.length * 100) + '%';
+
+  const letters = ['A','B','C','D'], ol = document.getElementById('options-list');
+  ol.innerHTML = '';
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = '<span class="opt-letter">' + letters[i] + '</span><span>' + opt + '</span>';
+    btn.onclick = () => selectAnswer(i);
+    ol.appendChild(btn);
+  });
+
+  document.getElementById('feedback-bar').className = 'feedback-bar';
+  document.getElementById('btn-next').classList.remove('show');
+
+  // re-trigger animation
+  const qa = document.getElementById('question-area');
+  qa.style.animation = 'none';
+  qa.offsetHeight;
+  qa.style.animation = '';
+}
+
+// ── SELECT ANSWER ──
+function selectAnswer(idx) {
+  if (answered) return;
+  answered = true;
+  playBeep();
+  const q = QUESTIONS[currentQ];
+  const btns = document.querySelectorAll('.option-btn');
+  btns[idx].classList.add(idx === q.answer ? 'correct' : 'wrong');
+  if (idx !== q.answer) btns[q.answer].classList.add('correct');
+  btns.forEach(b => b.disabled = true);
+  if (idx === q.answer) score++;
+
+  const fb = document.getElementById('feedback-bar');
+  const isCorrect = idx === q.answer;
+  document.getElementById('fb-icon').textContent = isCorrect ? '✓' : '✗';
+  document.getElementById('fb-text').textContent = (isCorrect ? 'Correct! ' : 'Incorrect. ') + q.explanation;
+  fb.className = 'feedback-bar ' + (isCorrect ? 'correct' : 'wrong') + ' show';
+  document.getElementById('btn-next').classList.add('show');
+  document.getElementById('score-live').textContent = 'Score: ' + score;
+}
+
+// ── NEXT ──
+function nextQuestion() {
+  currentQ++;
+  if (currentQ >= QUESTIONS.length) endExam(false); else loadQuestion();
+}
+
+// ── END EXAM ──
+function endExam(expired) {
+  clearInterval(timerInterval);
+  showScreen('screen-results');
+  const total = QUESTIONS.length;
+  const pct   = Math.round(score / total * 100);
+  document.getElementById('score-big').textContent  = score + '/' + total;
+  document.getElementById('score-lbl').textContent  = pct + '% Score';
+  document.getElementById('s-correct').textContent  = score;
+  document.getElementById('s-wrong').textContent    = total - score;
+  document.getElementById('s-pct').textContent      = pct + '%';
+  if (expired) document.getElementById('time-up').classList.add('show');
+
+  const first = studentName.split(' ')[0];
+  let medalEl = document.getElementById('medal'), icon, text;
+  if (pct >= 80) {
+    medalEl.className='medal gold'; medalEl.textContent='🏆';
+    document.getElementById('res-title').textContent='Outstanding Performance!';
+    icon='🌟';
+    text='Excellent work, '+first+'. Scoring '+pct+'% demonstrates mastery of Records Management, Archives, Ghana Studies, and Tourism. AfriGlobe RAICI commends your academic excellence.';
+  } else if (pct >= 65) {
+    medalEl.className='medal silver'; medalEl.textContent='🥈';
+    document.getElementById('res-title').textContent='Good Performance';
+    icon='👍';
+    text='Well done, '+first+'. You scored '+score+'/'+total+' ('+pct+'%). A solid result — revisit any topics where you lost marks to aim for distinction.';
+  } else if (pct >= 50) {
+    medalEl.className='medal bronze'; medalEl.textContent='🥉';
+    document.getElementById('res-title').textContent='Satisfactory — You Passed';
+    icon='📚';
+    text='You met the pass mark, '+first+'. Score: '+score+'/'+total+'. Targeted revision of the records life cycle, archival principles, and Ghanaian heritage topics will improve your grade.';
+  } else {
+    medalEl.className='medal fail'; medalEl.textContent='📋';
+    document.getElementById('res-title').textContent='Below Pass Mark';
+    icon='📖';
+    text='Score: '+score+'/'+total+' ('+pct+'%). Comprehensive revision across all topic areas is recommended before re-sitting. AfriGlobe RAICI encourages you to review study materials and seek lecturer guidance.';
+  }
+  document.getElementById('perf-icon').textContent = icon;
+  document.getElementById('perf-text').textContent = text;
+}
+
+// ── RESET ──
+function resetExam() {
+  currentQ=0; score=0; answered=false; timeLeft=900; alarmFired=false;
+  clearInterval(timerInterval);
+  document.getElementById('timer-block').classList.remove('warning');
+  document.getElementById('timer-val').textContent = '15:00';
+  ['student-name','student-id','student-course'].forEach(id => document.getElementById(id).value='');
+  document.getElementById('time-up').classList.remove('show');
+  document.getElementById('alarm-banner').classList.remove('show');
+  showScreen('screen-welcome');
+}
+</script>
+</body>
+</html>
